@@ -1,0 +1,101 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidMoney(val) {
+      return val is number && val >= 0 && val <= 1000000000;
+    }
+
+    function isValidTimestamp(val) {
+      return val is number && val > 0 && val <= 9999999999999;
+    }
+
+    function isValidUdhaarEntry(data, entryId) {
+      return data.keys().hasAll([
+          'id',
+          'name',
+          'mobileNumber',
+          'date',
+          'udhaarDiya',
+          'udhaarMila',
+          'paymentMade',
+          'remainingBalance',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'name',
+          'mobileNumber',
+          'date',
+          'udhaarDiya',
+          'udhaarMila',
+          'paymentMade',
+          'remainingBalance',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.id is string
+        && data.id == entryId
+        && isValidId(data.id)
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 120
+        && data.mobileNumber is string
+        && data.mobileNumber.size() <= 20
+        && data.date is string
+        && data.date.size() == 10
+        && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && isValidMoney(data.udhaarDiya)
+        && isValidMoney(data.udhaarMila)
+        && isValidMoney(data.paymentMade)
+        && isValidMoney(data.remainingBalance)
+        && data.notes is string
+        && data.notes.size() <= 300
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    // Shared link-accessible Udhaar entries collection (no-auth as explicitly requested)
+    match /udhaar_entries/{entryId} {
+      allow get: if isValidId(entryId);
+      allow list: if request.query.limit == null || request.query.limit <= 500;
+      allow create: if isValidId(entryId)
+        && isValidUdhaarEntry(incoming(), entryId);
+      allow update: if isValidId(entryId)
+        && isValidUdhaarEntry(incoming(), entryId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'mobileNumber',
+          'date',
+          'udhaarDiya',
+          'udhaarMila',
+          'paymentMade',
+          'remainingBalance',
+          'notes',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(entryId);
+    }
+  }
+}

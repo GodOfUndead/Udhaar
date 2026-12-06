@@ -1,0 +1,84 @@
+{
+  "entities": {
+    "UdhaarEntry": {
+      "title": "UdhaarEntry",
+      "description": "A single Udhaar (credit) ledger entry tracking money lent, money received, payment made, and remaining balance.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique document identifier matching the Firestore document ID."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Contact or customer full name."
+        },
+        "mobileNumber": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Contact mobile phone number."
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Entry date in YYYY-MM-DD format."
+        },
+        "udhaarDiya": {
+          "type": "number",
+          "description": "Money lent (Udhaar Diya) in INR."
+        },
+        "udhaarMila": {
+          "type": "number",
+          "description": "Money received (Udhaar Mila) in INR."
+        },
+        "paymentMade": {
+          "type": "number",
+          "description": "Payment made / settled in INR."
+        },
+        "remainingBalance": {
+          "type": "number",
+          "description": "Remaining outstanding balance in INR."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional short remark or item description."
+        },
+        "createdAt": {
+          "type": "number",
+          "description": "Creation timestamp in milliseconds since epoch (immutable)."
+        },
+        "updatedAt": {
+          "type": "number",
+          "description": "Last update timestamp in milliseconds since epoch."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "mobileNumber",
+        "date",
+        "udhaarDiya",
+        "udhaarMila",
+        "paymentMade",
+        "remainingBalance",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/udhaar_entries/{entryId}": {
+      "schema": {
+        "$ref": "#/entities/UdhaarEntry"
+      },
+      "description": "Shared link-accessible Udhaar ledger entries collection (no-auth as requested, strictly schema-validated)."
+    }
+  }
+}

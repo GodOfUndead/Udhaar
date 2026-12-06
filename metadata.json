@@ -1,0 +1,6 @@
+{
+  "name": "UdhaarFlow - Udhaar & Credit Ledger",
+  "description": "Android-optimized neo-brutalist Udhaar (credit) ledger for tracking money lent, money received, payments made, remaining balance, and monthly reports with real-time database sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
